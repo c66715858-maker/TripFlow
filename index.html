@@ -5,112 +5,197 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TripFlow — Trip Planner & Checklist</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #071426;
-      --surface: #0f2540;
-      --surface-2: #173459;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
-      --gold: #fbbf24;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --ok: #22c55e;
-      --danger: #f87171;
-      --radius: 18px;
+      --navy-950: #051120;
+      --navy-900: #0a1e36;
+      --navy-800: #112d4e;
+      --navy-700: #1b426d;
+      --sky: #38bdf8;
+      --gold: #f59e0b;
+      --mint: #22c55e;
+      --rose: #fb7185;
+      --ink: #f8fafc;
+      --ink-soft: #cbd5e1;
+      --muted: #8fa3bc;
+      --radius-lg: 22px;
+      --radius-md: 14px;
     }
+
     * { box-sizing: border-box; }
+
     html, body {
       margin: 0;
       padding: 0;
       max-width: 100%;
       overflow-x: hidden;
-      font-family: 'Prompt', sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: 'Noto Sans Thai', sans-serif;
+      background: radial-gradient(circle at top, #133155 0%, var(--navy-950) 55%);
+      color: var(--ink);
     }
-    .app {
-      max-width: 480px;
+
+    .shell {
+      max-width: 460px;
       margin: 0 auto;
       min-height: 100dvh;
-      padding-bottom: 90px;
+      background: var(--navy-950);
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, .45);
     }
-    /* Hero Banner */
-    .hero {
-      padding: 20px 18px 26px;
+
+    /* Auth / Gate Screen */
+    .auth-screen {
+      min-height: 100dvh;
+      padding-bottom: 28px;
+    }
+
+    .auth-hero {
+      padding: 20px 20px 26px;
+      min-height: 270px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       background:
-        linear-gradient(175deg, rgba(7,20,38,.40) 0%, rgba(7,20,38,.95) 95%),
+        linear-gradient(180deg, rgba(5,17,32,.35) 0%, rgba(5,17,32,.95) 100%),
         url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=75') center/cover;
-      border-bottom-left-radius: 26px;
-      border-bottom-right-radius: 26px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
     }
-    .hero-top {
+
+    .auth-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
-    .badge {
+
+    .chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(7, 20, 38, .78);
-      border: 1px solid rgba(255,255,255,.18);
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 12px;
+      background: rgba(5, 17, 32, .75);
+      border: 1px solid rgba(255,255,255,.18);
+      color: var(--ink);
     }
-    .hero h1 {
-      margin: 16px 0 6px;
-      font-size: 25px;
-      line-height: 1.25;
+
+    .auth-title {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.22;
       font-weight: 700;
     }
-    .hero p { margin: 0; color: #cbd5e1; font-size: 13px; }
 
-    /* Layout & Components */
-    .section { padding: 16px; }
+    .auth-sub {
+      margin: 8px 0 0;
+      color: var(--ink-soft);
+      font-size: 13.5px;
+    }
+
+    .auth-body {
+      padding: 20px;
+    }
+
+    .auth-card {
+      background: var(--navy-900);
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .guest-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(56, 189, 248, .08);
+      border: 1px dashed rgba(56, 189, 248, .35);
+      text-align: center;
+    }
+
+    /* Main App */
+    .app-screen {
+      display: none;
+      padding-bottom: 88px;
+    }
+    .app-screen.active { display: block; }
+    .auth-screen.hidden { display: none; }
+
+    .topbar {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(10, 30, 54, .92);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+
+    .banner {
+      margin: 14px 16px 0;
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(125deg, rgba(5,17,32,.72), rgba(17,45,78,.92)),
+        url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=70') center/cover;
+      border: 1px solid rgba(255,255,255,.1);
+    }
+
+    .page { display: none; padding: 14px 16px 18px; }
+    .page.active { display: block; }
+
     .card {
-      background: var(--surface);
+      background: var(--navy-900);
       border: 1px solid rgba(255,255,255,.08);
-      border-radius: var(--radius);
+      border-radius: var(--radius-md);
       padding: 15px;
       margin-bottom: 12px;
     }
+
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .col { flex: 1; min-width: 0; }
-    h3 { margin: 0 0 10px; font-size: 17px; }
-    h4 { margin: 16px 0 10px; font-size: 15px; color: #e2e8f0; }
+    .stack { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    h2 { margin: 6px 0 4px; font-size: 21px; }
+    h3 { margin: 0 0 10px; font-size: 16px; }
+    h4 { margin: 16px 0 8px; font-size: 14.5px; color: var(--ink-soft); }
     .muted { color: var(--muted); font-size: 12.5px; }
-    .price { color: var(--gold); font-weight: 600; white-space: nowrap; }
-    .pill {
+    .price { color: var(--gold); font-weight: 700; white-space: nowrap; }
+
+    .tag {
       font-size: 11px;
       padding: 4px 10px;
       border-radius: 999px;
       background: rgba(56,189,248,.16);
-      color: var(--accent);
+      color: var(--sky);
       white-space: nowrap;
+      font-weight: 600;
     }
-    .pill.confirmed { background: rgba(34,197,94,.18); color: #4ade80; }
-    .pill.completed { background: rgba(251,191,36,.18); color: var(--gold); }
-    .pill.cancelled { background: rgba(248,113,113,.18); color: var(--danger); }
+    .tag.confirmed { background: rgba(34,197,94,.18); color: #4ade80; }
+    .tag.completed { background: rgba(245,158,11,.18); color: var(--gold); }
+    .tag.cancelled { background: rgba(251,113,133,.18); color: var(--rose); }
 
-    /* Forms & Buttons */
-    label { display: block; font-size: 13px; color: #cbd5e1; }
-    input, select, textarea {
+    label { display: block; font-size: 13px; color: var(--ink-soft); }
+    input, select {
       width: 100%;
       margin-top: 6px;
       margin-bottom: 12px;
       padding: 11px 12px;
       border-radius: 12px;
       border: 1px solid rgba(255,255,255,.15);
-      background: var(--bg);
-      color: var(--text);
+      background: var(--navy-950);
+      color: var(--ink);
       font-family: inherit;
       font-size: 14px;
     }
+
     button {
       cursor: pointer;
       border: none;
@@ -119,374 +204,388 @@
       font-family: inherit;
       font-weight: 600;
       font-size: 13.5px;
-      transition: opacity .15s;
     }
-    button:active { opacity: .8; }
-    .btn-primary { width: 100%; background: var(--accent); color: #051324; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); padding: 7px 12px; font-size: 12px; }
-    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-sky { width: 100%; background: var(--sky); color: #051324; }
+    .btn-navy { background: var(--navy-800); color: var(--ink); padding: 7px 11px; font-size: 12px; }
+    .btn-outline {
+      width: 100%;
+      background: transparent;
+      color: var(--sky);
+      border: 1px solid rgba(56,189,248,.45);
+    }
 
-    /* Checklist Progress */
-    .progress-wrap {
+    .meter {
       width: 100%;
       height: 8px;
-      background: var(--bg);
       border-radius: 999px;
+      background: var(--navy-950);
       overflow: hidden;
-      margin: 8px 0 12px;
+      margin: 8px 0 4px;
     }
-    .progress-bar {
+    .meter-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--ok));
+      background: linear-gradient(90deg, var(--sky), var(--mint));
       transition: width .25s ease;
     }
-    .check-row {
+
+    .pack-item {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 8px 0;
+      padding: 9px 0;
       border-bottom: 1px solid rgba(255,255,255,.06);
       font-size: 14px;
-      cursor: pointer;
     }
-    .check-row:last-child { border-bottom: none; }
-    .check-row input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      margin: 0;
-      accent-color: var(--accent);
-    }
-    .check-row.done span {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
+    .pack-item:last-child { border-bottom: none; }
+    .pack-item input { width: 18px; height: 18px; margin: 0; accent-color: var(--sky); }
+    .pack-item.done span { text-decoration: line-through; color: var(--muted); }
 
-    /* Views & Bottom Navigation */
-    .view { display: none; }
-    .view.active { display: block; }
-    .bottom-nav {
+    .dock {
       position: fixed;
       left: 50%;
       transform: translateX(-50%);
       bottom: 0;
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      background: rgba(5, 15, 29, .96);
-      backdrop-filter: blur(8px);
+      background: rgba(5, 17, 32, .97);
       border-top: 1px solid rgba(255,255,255,.1);
-      padding: 8px 4px 10px;
+      padding: 7px 4px 10px;
       z-index: 30;
     }
-    .nav-btn {
+    .dock-btn {
       background: transparent;
       color: var(--muted);
-      font-size: 11px;
-      font-weight: 500;
+      font-size: 10.5px;
       padding: 6px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
     }
-    .nav-btn.active { color: var(--accent); font-weight: 600; }
-    .nav-icon { font-size: 16px; }
+    .dock-btn.active { color: var(--sky); }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="hero">
-      <div class="hero-top">
-        <div class="badge">📍 ดอยอินทนนท์</div>
-        <span id="db-status" class="pill">กำลังเชื่อมต่อ...</span>
+  <div class="shell">
+    <!-- หน้าเข้าสู่ระบบ / โหมดทดลอง -->
+    <section id="auth-screen" class="auth-screen">
+      <div class="auth-hero">
+        <div class="auth-top">
+          <span class="chip">📍 ดอยอินทนนท์</span>
+          <span class="chip">Trip Planner &amp; Checklist</span>
+        </div>
+        <div>
+          <h1 class="auth-title">ทุกการเดินทาง<br>เริ่มต้นที่นี่</h1>
+          <p class="auth-sub">พร้อมออกเดินทาง · จัดตารางทริปและเช็กลิสต์ของใช้</p>
+        </div>
       </div>
-      <h1>ทุกการเดินทาง<br>เริ่มต้นที่นี่</h1>
-      <p>Trip Planner & Checklist · วางแผนทริปและเช็กของใช้ก่อนออกเดินทาง</p>
-    </header>
 
-    <!-- 1. หน้าแรก -->
-    <section id="view-home" class="view active section">
-      <div class="card">
-        <div class="row">
-          <div>
-            <strong>ความพร้อมของทริป</strong>
-            <div class="muted" id="home-progress-text">เตรียมของแล้ว 0 / 0 รายการ</div>
+      <div class="auth-body">
+        <div class="auth-card">
+          <h3>ยินดีต้อนรับ</h3>
+          <p class="muted" style="margin:-4px 0 14px;">เข้าสู่ระบบเพื่อวางแผนทริปถัดไปของคุณ</p>
+
+          <form id="login-form">
+            <label>อีเมล
+              <input id="login-email" type="email" value="test@gmail.com" required />
+            </label>
+            <label>รหัสผ่าน
+              <input id="login-password" type="password" placeholder="กรอกรหัสผ่าน" required />
+            </label>
+            <button type="submit" class="btn-sky">เข้าสู่ระบบ</button>
+          </form>
+
+          <div class="guest-box">
+            <div style="font-weight:600; font-size:13.5px;">โหมดทดลอง (ไม่ต้องยืนยันอีเมล)</div>
+            <div class="muted" style="margin:4px 0 10px;">ข้อมูลเช็กลิสต์บันทึกในเบราว์เซอร์นี้ ส่วนทริปเชื่อม Supabase</div>
+            <button type="button" class="btn-outline" onclick="enterApp('guest@local', 'โหมดทดลอง')">
+              เข้าใช้งานโหมดทดลอง
+            </button>
           </div>
-          <button class="btn-ghost" onclick="switchView('plan')">เช็กลิสต์ →</button>
-        </div>
-        <div class="progress-wrap">
-          <div class="progress-bar" id="home-progress-bar"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="row" style="margin-bottom:8px;">
-          <h3 style="margin:0;">จุดหมายยอดนิยม</h3>
-          <button class="btn-ghost" onclick="switchView('trips')">ดูทั้งหมด</button>
-        </div>
-        <div id="featured-list"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-bottom:6px;">เริ่มต้นใช้งานเร็ว</h3>
-        <div class="btn-row">
-          <button class="btn-primary" style="flex:1;" onclick="switchView('trips')">เลือกทริปเที่ยว</button>
-          <button class="btn-ghost" style="flex:1; padding:11px;" onclick="switchView('member')">สมาชิก / แต้ม</button>
         </div>
       </div>
     </section>
 
-    <!-- 2. หน้าเลือกทริป / จุดหมาย -->
-    <section id="view-trips" class="view section">
-      <h3>เลือกทริป / แพ็กเกจ</h3>
-      <div id="destinations-list"></div>
-    </section>
+    <!-- แอปหลัก 5 หน้าจอ -->
+    <main id="app-screen" class="app-screen">
+      <header class="topbar">
+        <div class="col">
+          <div style="font-weight:700; font-size:14px;">TripFlow</div>
+          <div class="muted" id="session-user">ผู้ใช้งาน</div>
+        </div>
+        <span id="db-badge" class="tag">Supabase</span>
+        <button type="button" class="btn-navy" onclick="logout()">ออก</button>
+      </header>
 
-    <!-- 3. หน้าจัดตารางทริป + เช็กลิสต์ของใช้ -->
-    <section id="view-plan" class="view section">
-      <h3>เช็กลิสต์ของใช้ก่อนเดินทาง</h3>
-      <div class="card">
-        <div class="row">
-          <span class="muted">ติ๊กของที่จัดใส่กระเป๋าแล้ว</span>
-          <span id="pack-count" class="pill">0 / 0</span>
-        </div>
-        <div class="progress-wrap">
-          <div class="progress-bar" id="pack-progress-bar"></div>
-        </div>
-        <div id="checklist-box"></div>
-        <div class="row" style="margin-top:10px;">
-          <input id="new-check-item" placeholder="เพิ่มของใช้ เช่น กล้อง, ยาประจำตัว" style="margin:0;" />
-          <button class="btn-ghost" style="padding:11px 14px;" onclick="addChecklistItem()">+ เพิ่ม</button>
-        </div>
+      <div class="banner">
+        <div class="chip">📍 ดอยอินทนนท์ · พร้อมออกเดินทาง</div>
+        <h2 id="banner-greeting">สวัสดีนักเดินทาง</h2>
+        <div class="muted">เช็กความพร้อมของกระเป๋าและจัดการทริปได้ในที่เดียว</div>
       </div>
 
-      <h4>บันทึกตารางทริปใหม่ (Create)</h4>
-      <form id="booking-form" class="card">
-        <label>เลือกจุดหมาย
-          <select id="booking-dest" required></select>
-        </label>
-        <label>อีเมลสมาชิก
-          <input id="booking-email" type="email" value="test@gmail.com" required />
-        </label>
-        <div class="row">
-          <label class="col">วันเดินทาง
-            <input id="booking-date" type="date" required />
+      <!-- 1. หน้าแรก -->
+      <section id="page-home" class="page active">
+        <div class="card">
+          <div class="row">
+            <div>
+              <strong>ความพร้อมก่อนออกเดินทาง</strong>
+              <div class="muted" id="home-pack-label">0 / 0 รายการ</div>
+            </div>
+            <button type="button" class="btn-navy" onclick="openPage('plan')">ไปเช็กลิสต์</button>
+          </div>
+          <div class="meter"><div class="meter-fill" id="home-pack-bar"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="margin-bottom:6px;">
+            <h3 style="margin:0;">ทริปแนะนำ</h3>
+            <button type="button" class="btn-navy" onclick="openPage('trips')">ทั้งหมด</button>
+          </div>
+          <div id="home-featured"></div>
+        </div>
+      </section>
+
+      <!-- 2. หน้าเลือกทริป / บริการ -->
+      <section id="page-trips" class="page">
+        <h3>เลือกทริปและจุดหมาย</h3>
+        <div id="trips-list"></div>
+      </section>
+
+      <!-- 3. หน้าจัดตารางทริป & เช็กลิสต์ของใช้ -->
+      <section id="page-plan" class="page">
+        <h3>เช็กลิสต์ของใช้</h3>
+        <div class="card">
+          <div class="row">
+            <span class="muted">ติ๊กของที่จัดแล้ว</span>
+            <span id="plan-pack-badge" class="tag">0 / 0</span>
+          </div>
+          <div class="meter"><div class="meter-fill" id="plan-pack-bar"></div></div>
+          <div id="pack-list"></div>
+          <div class="row" style="margin-top:10px;">
+            <input id="pack-input" placeholder="เพิ่มของใช้ เช่น กล้อง, ร่ม" style="margin:0;" />
+            <button type="button" class="btn-navy" style="padding:11px 14px;" onclick="addPackItem()">เพิ่ม</button>
+          </div>
+        </div>
+
+        <h4>สร้างตารางทริปใหม่ (Create)</h4>
+        <form id="trip-form" class="card">
+          <label>เลือกทริป
+            <select id="trip-dest" required></select>
           </label>
-          <label style="width:110px;">จำนวนคน
-            <input id="booking-travelers" type="number" min="1" value="2" required />
+          <div class="row">
+            <label class="col">วันเดินทาง
+              <input id="trip-date" type="date" required />
+            </label>
+            <label style="width:105px;">จำนวนคน
+              <input id="trip-people" type="number" min="1" value="2" required />
+            </label>
+          </div>
+          <button type="submit" class="btn-sky">บันทึกทริปลง Supabase</button>
+        </form>
+
+        <h4>รายการทริป & อัปเดตสถานะ (Update)</h4>
+        <div id="trips-booked"></div>
+      </section>
+
+      <!-- 4. หน้าสมาชิก / สะสมแต้ม -->
+      <section id="page-member" class="page">
+        <h3>สมาชิก &amp; สะสมแต้ม</h3>
+        <form id="member-form" class="card">
+          <label>ชื่อ-นามสกุล
+            <input id="member-name" placeholder="เช่น กัญญาณี ทดสอบ" required />
           </label>
+          <label>อีเมล
+            <input id="member-email" type="email" placeholder="name@example.com" required />
+          </label>
+          <button type="submit" class="btn-sky">ลงทะเบียนรับ 100 แต้ม</button>
+        </form>
+        <div id="members-list"></div>
+      </section>
+
+      <!-- 5. หน้าสรุปผลสำเร็จ -->
+      <section id="page-done" class="page">
+        <div class="card" style="text-align:center; padding:30px 18px;">
+          <div style="font-size:46px;">✅</div>
+          <h3>ดำเนินการสำเร็จ</h3>
+          <p id="done-msg" class="muted" style="margin-bottom:18px;">
+            บันทึกรายการลงฐานข้อมูลเรียบร้อยแล้ว
+          </p>
+          <button type="button" class="btn-sky" onclick="openPage('plan')">ดูตารางทริปของฉัน</button>
         </div>
-        <button class="btn-primary" type="submit">บันทึกทริปลง Supabase</button>
-      </form>
+      </section>
 
-      <h4>รายการทริปทั้งหมด & อัปเดตสถานะ (Update)</h4>
-      <div id="bookings-list"></div>
-    </section>
-
-    <!-- 4. หน้าสมาชิก / สะสมแต้ม -->
-    <section id="view-member" class="view section">
-      <h3>สมาชิก & สะสมแต้ม</h3>
-      <form id="member-form" class="card">
-        <label>ชื่อ-นามสกุล
-          <input id="member-name" placeholder="เช่น ณัฐชา ท่องเที่ยว" required />
-        </label>
-        <label>อีเมล
-          <input id="member-email" type="email" placeholder="name@example.com" required />
-        </label>
-        <button class="btn-primary" type="submit">สมัครสมาชิก (+100 แต้ม)</button>
-      </form>
-      <div id="members-list"></div>
-    </section>
-
-    <!-- 5. หน้าสรุปผลสำเร็จ -->
-    <section id="view-success" class="view section">
-      <div class="card" style="text-align:center; padding:32px 18px;">
-        <div style="font-size:48px; margin-bottom:8px;">✅</div>
-        <h3>บันทึกข้อมูลสำเร็จ!</h3>
-        <p id="success-detail" class="muted" style="margin-bottom:18px;">
-          ข้อมูลถูกบันทึกลงฐานข้อมูล Supabase เรียบร้อยแล้ว
-        </p>
-        <button class="btn-primary" onclick="switchView('plan')">ดูตารางทริปและเช็กลิสต์</button>
-      </div>
-    </section>
+      <nav class="dock">
+        <button type="button" class="dock-btn active" data-page="home" onclick="openPage('home')">🏠<span>หน้าแรก</span></button>
+        <button type="button" class="dock-btn" data-page="trips" onclick="openPage('trips')">🗺️<span>ทริป</span></button>
+        <button type="button" class="dock-btn" data-page="plan" onclick="openPage('plan')">✅<span>จัดทริป</span></button>
+        <button type="button" class="dock-btn" data-page="member" onclick="openPage('member')">👤<span>สมาชิก</span></button>
+        <button type="button" class="dock-btn" data-page="done" onclick="openPage('done')">🎉<span>สำเร็จ</span></button>
+      </nav>
+    </main>
   </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-view="home" onclick="switchView('home')">
-      <span class="nav-icon">🏠</span>หน้าแรก
-    </button>
-    <button class="nav-btn" data-view="trips" onclick="switchView('trips')">
-      <span class="nav-icon">🗺️</span>ทริป
-    </button>
-    <button class="nav-btn" data-view="plan" onclick="switchView('plan')">
-      <span class="nav-icon">✅</span>จัดทริป
-    </button>
-    <button class="nav-btn" data-view="member" onclick="switchView('member')">
-      <span class="nav-icon">👤</span>สมาชิก
-    </button>
-    <button class="nav-btn" data-view="success" onclick="switchView('success')">
-      <span class="nav-icon">🎉</span>สำเร็จ
-    </button>
-  </nav>
-
   <script>
-    // ใส่เฉพาะ Project URL และ anon public key ของคุณจาก Supabase
+    // ใช้เฉพาะ Project URL และ anon public key (ห้ามใช้ service_role)
     const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
     const SUPABASE_ANON_KEY = 'YOUR_ANON_PUBLIC_KEY';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let destinationsCache = [];
-    const DEFAULT_ITEMS = [
-      { text: 'บัตรประชาชน / ใบขับขี่', done: true },
-      { text: 'เสื้อกันหนาว & ถุงเท้า', done: false },
-      { text: 'พาวเวอร์แบงก์ & สายชาร์จ', done: false },
-      { text: 'ยาประจำตัว & พลาสเตอร์', done: false }
-    ];
-    let checklist = JSON.parse(localStorage.getItem('tripflow_checklist') || 'null') || DEFAULT_ITEMS;
+    let currentEmail = 'test@gmail.com';
+    let destinations = [];
 
-    function switchView(name) {
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(`view-${name}`).classList.add('active');
-      document.querySelector(`.nav-btn[data-view="${name}"]`)?.classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    const INITIAL_PACK = [
+      { label: 'บัตรประชาชน', checked: true },
+      { label: 'เสื้อกันหนาว', checked: false },
+      { label: 'พาวเวอร์แบงก์', checked: false },
+      { label: 'ยาประจำตัว', checked: false }
+    ];
+    let packItems = JSON.parse(localStorage.getItem('tripflow_pack_v2') || 'null') || INITIAL_PACK;
+
+    function enterApp(email, modeLabel) {
+      currentEmail = email;
+      document.getElementById('session-user').textContent = `${email} · ${modeLabel}`;
+      document.getElementById('banner-greeting').textContent = `พร้อมออกเดินทาง, ${email.split('@')[0]}`;
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-screen').classList.add('active');
+      renderPack();
+      syncSupabase();
     }
 
-    function renderChecklist() {
-      localStorage.setItem('tripflow_checklist', JSON.stringify(checklist));
-      const done = checklist.filter(i => i.done).length;
-      const total = checklist.length || 1;
-      const pct = Math.round((done / total) * 100);
+    function logout() {
+      document.getElementById('app-screen').classList.remove('active');
+      document.getElementById('auth-screen').classList.remove('hidden');
+    }
 
-      document.getElementById('pack-count').textContent = `${done} / ${checklist.length}`;
-      document.getElementById('pack-progress-bar').style.width = `${pct}%`;
-      document.getElementById('home-progress-text').textContent = `เตรียมของแล้ว ${done} / ${checklist.length} รายการ (${pct}%)`;
-      document.getElementById('home-progress-bar').style.width = `${pct}%`;
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      enterApp(email, 'บัญชีผู้ใช้');
+    });
 
-      document.getElementById('checklist-box').innerHTML = checklist.map((item, idx) => `
-        <label class="check-row ${item.done ? 'done' : ''}">
-          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCheck(${idx})" />
-          <span class="col">${item.text}</span>
-          <button type="button" class="btn-ghost" onclick="removeCheck(${idx}); return false;">✕</button>
-        </label>
+    function openPage(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`page-${name}`).classList.add('active');
+      document.querySelector(`.dock-btn[data-page="${name}"]`)?.classList.add('active');
+    }
+
+    function renderPack() {
+      localStorage.setItem('tripflow_pack_v2', JSON.stringify(packItems));
+      const done = packItems.filter(i => i.checked).length;
+      const pct = packItems.length ? Math.round((done / packItems.length) * 100) : 0;
+
+      document.getElementById('home-pack-label').textContent = `${done} / ${packItems.length} รายการ (${pct}%)`;
+      document.getElementById('home-pack-bar').style.width = `${pct}%`;
+      document.getElementById('plan-pack-badge').textContent = `${done} / ${packItems.length}`;
+      document.getElementById('plan-pack-bar').style.width = `${pct}%`;
+
+      document.getElementById('pack-list').innerHTML = packItems.map((item, i) => `
+        <div class="pack-item ${item.checked ? 'done' : ''}">
+          <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="togglePack(${i})" />
+          <span class="col">${item.label}</span>
+          <button type="button" class="btn-navy" onclick="removePack(${i})">ลบ</button>
+        </div>
       `).join('');
     }
 
-    function toggleCheck(idx) {
-      checklist[idx].done = !checklist[idx].done;
-      renderChecklist();
-    }
-    function removeCheck(idx) {
-      checklist.splice(idx, 1);
-      renderChecklist();
-    }
-    function addChecklistItem() {
-      const input = document.getElementById('new-check-item');
-      const val = input.value.trim();
-      if (!val) return;
-      checklist.push({ text: val, done: false });
-      input.value = '';
-      renderChecklist();
+    function togglePack(i) { packItems[i].checked = !packItems[i].checked; renderPack(); }
+    function removePack(i) { packItems.splice(i, 1); renderPack(); }
+    function addPackItem() {
+      const el = document.getElementById('pack-input');
+      const v = el.value.trim();
+      if (!v) return;
+      packItems.push({ label: v, checked: false });
+      el.value = '';
+      renderPack();
     }
 
-    async function loadAllData() {
-      const statusEl = document.getElementById('db-status');
-      const { data: dests, error: dErr } = await sb.from('destinations').select('*').order('created_at');
-      if (dErr) {
-        statusEl.textContent = 'ยังไม่ได้เชื่อม Key';
-        console.error(dErr);
+    async function syncSupabase() {
+      const badge = document.getElementById('db-badge');
+      const { data: dests, error } = await sb.from('destinations').select('*').order('created_at');
+      if (error) {
+        badge.textContent = 'เช็ก Key';
+        console.error(error);
         return;
       }
-      statusEl.textContent = 'เชื่อมต่อแล้ว';
-      statusEl.className = 'pill confirmed';
-      destinationsCache = dests || [];
+      badge.textContent = 'ออนไลน์';
+      badge.className = 'tag confirmed';
+      destinations = dests || [];
 
-      document.getElementById('featured-list').innerHTML = destinationsCache.slice(0, 2).map(d => `
-        <div class="row" style="padding:9px 0; border-bottom:1px solid rgba(255,255,255,.06);">
-          <div class="col">
-            <strong>${d.title}</strong>
-            <div class="muted">${d.province} · ★ ${d.rating}</div>
-          </div>
+      document.getElementById('home-featured').innerHTML = destinations.slice(0, 2).map(d => `
+        <div class="row" style="padding:8px 0; border-bottom:1px solid rgba(255,255,255,.06);">
+          <div class="col"><strong>${d.title}</strong><div class="muted">${d.province} · ★ ${d.rating}</div></div>
           <span class="price">฿${Number(d.price).toLocaleString()}</span>
         </div>
       `).join('');
 
-      document.getElementById('destinations-list').innerHTML = destinationsCache.map(d => `
+      document.getElementById('trips-list').innerHTML = destinations.map(d => `
         <div class="card">
-          <div class="row">
-            <strong>${d.title}</strong>
-            <span class="price">฿${Number(d.price).toLocaleString()}</span>
-          </div>
-          <div class="muted" style="margin:6px 0 10px;">${d.province} · ${d.category} · ${d.description || ''}</div>
-          <button class="btn-ghost" onclick="selectDestination('${d.id}')">เลือกทริปนี้ไปวางแผน →</button>
+          <div class="row"><strong>${d.title}</strong><span class="price">฿${Number(d.price).toLocaleString()}</span></div>
+          <div class="muted" style="margin:6px 0 10px;">${d.province} · ${d.description || ''}</div>
+          <button type="button" class="btn-navy" onclick="pickTrip('${d.id}')">เลือกทริปนี้</button>
         </div>
       `).join('');
 
-      document.getElementById('booking-dest').innerHTML = destinationsCache
+      document.getElementById('trip-dest').innerHTML = destinations
         .map(d => `<option value="${d.id}">${d.title} (฿${Number(d.price).toLocaleString()})</option>`).join('');
 
       const { data: members } = await sb.from('members').select('*').order('points', { ascending: false });
       document.getElementById('members-list').innerHTML = (members || []).map(m => `
         <div class="card row">
-          <div class="col">
-            <strong>${m.full_name}</strong>
-            <div class="muted">${m.email} · ${m.tier}</div>
-          </div>
-          <span class="pill">${m.points} แต้ม</span>
+          <div class="col"><strong>${m.full_name}</strong><div class="muted">${m.email} · ${m.tier}</div></div>
+          <span class="tag">${m.points} แต้ม</span>
         </div>
       `).join('');
 
       const { data: bookings } = await sb.from('bookings').select('*').order('created_at', { ascending: false });
-      document.getElementById('bookings-list').innerHTML = (bookings || []).map(b => `
+      document.getElementById('trips-booked').innerHTML = (bookings || []).map(b => `
         <div class="card">
-          <div class="row">
-            <strong>${b.destination_title}</strong>
-            <span class="pill ${b.status}">${b.status}</span>
-          </div>
+          <div class="row"><strong>${b.destination_title}</strong><span class="tag ${b.status}">${b.status}</span></div>
           <div class="muted" style="margin:6px 0;">${b.member_email} · ${b.travel_date} · ${b.travelers} คน</div>
-          <div class="muted" style="margin-bottom:10px;">เช็กลิสต์: ${b.checklist_note || '-'}</div>
-          <div class="btn-row">
-            <button class="btn-ghost" onclick="updateStatus('${b.id}', 'confirmed')">ยืนยัน</button>
-            <button class="btn-ghost" onclick="updateStatus('${b.id}', 'completed')">เสร็จสิ้น</button>
-            <button class="btn-ghost" onclick="updateStatus('${b.id}', 'cancelled')">ยกเลิก</button>
+          <div class="muted" style="margin-bottom:8px;">ของใช้: ${b.checklist_note || '-'}</div>
+          <div class="stack">
+            <button type="button" class="btn-navy" onclick="setBookingStatus('${b.id}', 'confirmed')">ยืนยัน</button>
+            <button type="button" class="btn-navy" onclick="setBookingStatus('${b.id}', 'completed')">เสร็จสิ้น</button>
+            <button type="button" class="btn-navy" onclick="setBookingStatus('${b.id}', 'cancelled')">ยกเลิก</button>
           </div>
         </div>
       `).join('');
     }
 
-    function selectDestination(id) {
-      document.getElementById('booking-dest').value = id;
-      switchView('plan');
+    function pickTrip(id) {
+      document.getElementById('trip-dest').value = id;
+      openPage('plan');
     }
 
-    async function updateStatus(id, status) {
+    async function setBookingStatus(id, status) {
       const { error } = await sb.from('bookings').update({ status }).eq('id', id);
       if (error) return alert('อัปเดตไม่สำเร็จ: ' + error.message);
-      loadAllData();
+      syncSupabase();
     }
 
-    document.getElementById('booking-form').addEventListener('submit', async (e) => {
+    document.getElementById('trip-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const destId = document.getElementById('booking-dest').value;
-      const dest = destinationsCache.find(d => d.id === destId);
-      const checkedItems = checklist.filter(i => i.done).map(i => i.text).join(', ');
+      const id = document.getElementById('trip-dest').value;
+      const dest = destinations.find(d => d.id === id);
+      const checked = packItems.filter(i => i.checked).map(i => i.label).join(', ');
 
       const { error } = await sb.from('bookings').insert({
-        member_email: document.getElementById('booking-email').value.trim(),
-        destination_id: destId,
+        member_email: currentEmail,
+        destination_id: id,
         destination_title: dest ? dest.title : 'ทริปที่เลือก',
-        travel_date: document.getElementById('booking-date').value,
-        travelers: Number(document.getElementById('booking-travelers').value),
-        checklist_note: checkedItems || 'ยังไม่ได้ติ๊กของใช้',
+        travel_date: document.getElementById('trip-date').value,
+        travelers: Number(document.getElementById('trip-people').value),
+        checklist_note: checked || 'ยังไม่ติ๊กของใช้',
         status: 'pending'
       });
       if (error) return alert('บันทึกไม่สำเร็จ: ' + error.message);
 
-      document.getElementById('success-detail').textContent = `บันทึกทริป "${dest?.title || ''}" พร้อมเช็กลิสต์เรียบร้อยแล้ว`;
-      switchView('success');
-      loadAllData();
+      document.getElementById('done-msg').textContent = `บันทึกทริป "${dest?.title || ''}" ลง Supabase แล้ว`;
+      openPage('done');
+      syncSupabase();
     });
 
     document.getElementById('member-form').addEventListener('submit', async (e) => {
@@ -497,16 +596,14 @@
         points: 100,
         tier: 'Explorer'
       });
-      if (error) return alert('สมัครไม่สำเร็จ: ' + error.message);
+      if (error) return alert('ลงทะเบียนไม่สำเร็จ: ' + error.message);
       e.target.reset();
-      document.getElementById('success-detail').textContent = 'สมัครสมาชิกและรับ 100 แต้มเรียบร้อยแล้ว';
-      switchView('success');
-      loadAllData();
+      document.getElementById('done-msg').textContent = 'ลงทะเบียนสมาชิกและรับ 100 แต้มเรียบร้อยแล้ว';
+      openPage('done');
+      syncSupabase();
     });
 
-    document.getElementById('booking-date').valueAsDate = new Date(Date.now() + 86400000 * 7);
-    renderChecklist();
-    loadAllData();
+    document.getElementById('trip-date').valueAsDate = new Date(Date.now() + 86400000 * 7);
   </script>
 </body>
 </html>
