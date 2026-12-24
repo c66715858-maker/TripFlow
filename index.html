@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trip Planner & Checklist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b192c;
+      --surface: #132944;
+      --surface-2: #1b385c;
+      --accent: #38bdf8;
+      --gold: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Prompt', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding-bottom: 84px;
+    }
+    .hero {
+      position: relative;
+      padding: 24px 20px 28px;
+      background: linear-gradient(160deg, rgba(11,25,44,.55), rgba(11,25,44,.94)),
+        url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=70') center/cover;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, .75);
+      border: 1px solid rgba(255,255,255,.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .hero h1 { margin: 14px 0 6px; font-size: 26px; line-height: 1.25; }
+    .hero p { margin: 0; color: #cbd5e1; font-size: 14px; }
+    .section { padding: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .price { color: var(--gold); font-weight: 600; }
+    .muted { color: var(--muted); font-size: 13px; }
+    input, select, textarea {
+      width: 100%;
+      margin-top: 6px;
+      margin-bottom: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-weight: 600;
+    }
+    .btn-primary { width: 100%; background: var(--accent); color: #061322; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; background: var(--surface-2); color: var(--text); }
+    .pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56,189,248,.15);
+      color: var(--accent);
+      text-transform: capitalize;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: #081220;
+      border-top: 1px solid rgba(255,255,255,.1);
+      padding: 8px 6px;
+      z-index: 20;
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 6px 2px;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .checklist-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+    .checklist-item input { width: auto; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="badge">📍 ดอยอินทนนท์ · Trip Planner</div>
+      <h1>ทุกการเดินทาง<br>เริ่มต้นที่นี่</h1>
+      <p>พร้อมออกเดินทาง วางแผนทริป เช็กลิสต์ และสะสมแต้ม</p>
+    </header>
+
+    <!-- 1. หน้าแรก -->
+    <section id="view-home" class="view active section">
+      <div class="card">
+        <div class="row">
+          <strong>สถานะการเชื่อมต่อ</strong>
+          <span id="db-status" class="pill">กำลังโหลด...</span>
+        </div>
+        <p class="muted" style="margin:8px 0 0;">โหมดทดลองเชื่อมต่อ Supabase (anon key) รองรับการอ่าน บันทึก และอัปเดตสถานะจริง</p>
+      </div>
+      <div class="card">
+        <h3>จุดหมายแนะนำ</h3>
+        <div id="featured-list"></div>
+      </div>
+    </section>
+
+    <!-- 2. หน้าเลือกสินค้า/บริการ -->
+    <section id="view-items" class="view section">
+      <h3>เลือกทริป / จุดหมาย</h3>
+      <div id="destinations-list"></div>
+    </section>
+
+    <!-- 3. หน้ารายละเอียด / ตะกร้าจอง & เช็กลิสต์ -->
+    <section id="view-cart" class="view section">
+      <h3>จองทริป & เช็กลิสต์</h3>
+      <form id="booking-form" class="card">
+        <label>เลือกทริป
+          <select id="booking-dest" required></select>
+        </label>
+        <label>อีเมลสมาชิก
+          <input id="booking-email" type="email" value="test@gmail.com" required />
+        </label>
+        <label>วันเดินทาง
+          <input id="booking-date" type="date" required />
+        </label>
+        <label>จำนวนผู้เดินทาง
+          <input id="booking-travelers" type="number" min="1" value="2" required />
+        </label>
+        <div class="muted" style="margin-bottom:6px;">เช็กลิสต์ก่อนออกเดินทาง</div>
+        <label class="checklist-item"><input type="checkbox" value="บัตรประชาชน" checked /> บัตรประชาชน</label>
+        <label class="checklist-item"><input type="checkbox" value="เสื้อกันหนาว" checked /> เสื้อกันหนาว</label>
+        <label class="checklist-item"><input type="checkbox" value="พาวเวอร์แบงก์" /> พาวเวอร์แบงก์</label>
+        <button class="btn-primary" type="submit">ยืนยันการจองทริป</button>
+      </form>
+
+      <h4>รายการจอง & จัดการสถานะ (Update)</h4>
+      <div id="bookings-list"></div>
+    </section>
+
+    <!-- 4. หน้าสมาชิก / สะสมแต้ม -->
+    <section id="view-member" class="view section">
+      <h3>สมาชิก & สะสมแต้ม</h3>
+      <form id="member-form" class="card">
+        <label>ชื่อ-นามสกุล
+          <input id="member-name" placeholder="เช่น ณัฐชา ท่องเที่ยว" required />
+        </label>
+        <label>อีเมล
+          <input id="member-email" type="email" placeholder="name@example.com" required />
+        </label>
+        <button class="btn-primary" type="submit">สมัครสมาชิก (+100 แต้ม)</button>
+      </form>
+      <div id="members-list"></div>
+    </section>
+
+    <!-- 5. หน้าสรุปผลสำเร็จ -->
+    <section id="view-success" class="view section">
+      <div class="card" style="text-align:center; padding:28px 18px;">
+        <div style="font-size:42px;">✅</div>
+        <h3>บันทึกข้อมูลสำเร็จ</h3>
+        <p id="success-detail" class="muted">รายการของคุณถูกบันทึกลงฐานข้อมูล Supabase เรียบร้อยแล้ว</p>
+        <button class="btn-primary" onclick="switchView('cart')">ดูรายการจองของฉัน</button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="home" onclick="switchView('home')">หน้าแรก</button>
+    <button class="nav-btn" data-view="items" onclick="switchView('items')">ทริป</button>
+    <button class="nav-btn" data-view="cart" onclick="switchView('cart')">จอง/ลิสต์</button>
+    <button class="nav-btn" data-view="member" onclick="switchView('member')">สมาชิก</button>
+    <button class="nav-btn" data-view="success" onclick="switchView('success')">สำเร็จ</button>
+  </nav>
+
+  <script>
+    // ใส่เฉพาะ Project URL และ anon public key ของคุณ (ห้ามใช้ service_role)
+    const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+    const SUPABASE_ANON_KEY = 'YOUR_ANON_PUBLIC_KEY';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let destinationsCache = [];
+
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`view-${name}`).classList.add('active');
+      document.querySelector(`.nav-btn[data-view="${name}"]`)?.classList.add('active');
+    }
+
+    async function loadAllData() {
+      const statusEl = document.getElementById('db-status');
+      const { data: dests, error: dErr } = await sb.from('destinations').select('*').order('created_at');
+      if (dErr) {
+        statusEl.textContent = 'เช็ก Key/RLS';
+        console.error(dErr);
+        return;
+      }
+      statusEl.textContent = 'เชื่อมต่อแล้ว';
+      destinationsCache = dests || [];
+
+      document.getElementById('featured-list').innerHTML = destinationsCache.slice(0, 2).map(d => `
+        <div class="row" style="padding:8px 0; border-bottom:1px solid rgba(255,255,255,.06);">
+          <div><strong>${d.title}</strong><div class="muted">${d.province} · ★ ${d.rating}</div></div>
+          <span class="price">฿${Number(d.price).toLocaleString()}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('destinations-list').innerHTML = destinationsCache.map(d => `
+        <div class="card">
+          <div class="row"><strong>${d.title}</strong><span class="price">฿${Number(d.price).toLocaleString()}</span></div>
+          <div class="muted" style="margin:6px 0 10px;">${d.province} · ${d.category} · ${d.description || ''}</div>
+          <button class="btn-sm" onclick="selectDestination('${d.id}')">เลือกทริปนี้ไปจอง</button>
+        </div>
+      `).join('');
+
+      document.getElementById('booking-dest').innerHTML = destinationsCache
+        .map(d => `<option value="${d.id}">${d.title} (฿${d.price})</option>`).join('');
+
+      const { data: members } = await sb.from('members').select('*').order('points', { ascending: false });
+      document.getElementById('members-list').innerHTML = (members || []).map(m => `
+        <div class="card row">
+          <div><strong>${m.full_name}</strong><div class="muted">${m.email} · ${m.tier}</div></div>
+          <span class="pill">${m.points} แต้ม</span>
+        </div>
+      `).join('');
+
+      const { data: bookings } = await sb.from('bookings').select('*').order('created_at', { ascending: false });
+      document.getElementById('bookings-list').innerHTML = (bookings || []).map(b => `
+        <div class="card">
+          <div class="row"><strong>${b.destination_title}</strong><span class="pill">${b.status}</span></div>
+          <div class="muted" style="margin:6px 0;">${b.member_email} · ${b.travel_date} · ${b.travelers} คน</div>
+          <div class="muted" style="margin-bottom:8px;">เช็กลิสต์: ${b.checklist_note || '-'}</div>
+          <div class="row" style="justify-content:flex-start;">
+            <button class="btn-sm" onclick="updateStatus('${b.id}', 'confirmed')">ยืนยัน</button>
+            <button class="btn-sm" onclick="updateStatus('${b.id}', 'completed')">เสร็จสิ้น</button>
+            <button class="btn-sm" onclick="updateStatus('${b.id}', 'cancelled')">ยกเลิก</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectDestination(id) {
+      document.getElementById('booking-dest').value = id;
+      switchView('cart');
+    }
+
+    async function updateStatus(id, status) {
+      const { error } = await sb.from('bookings').update({ status }).eq('id', id);
+      if (error) return alert('อัปเดตไม่สำเร็จ: ' + error.message);
+      loadAllData();
+    }
+
+    document.getElementById('booking-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const destId = document.getElementById('booking-dest').value;
+      const dest = destinationsCache.find(d => d.id === destId);
+      const checks = [...document.querySelectorAll('.checklist-item input:checked')].map(i => i.value);
+
+      const { error } = await sb.from('bookings').insert({
+        member_email: document.getElementById('booking-email').value.trim(),
+        destination_id: destId,
+        destination_title: dest ? dest.title : 'ทริปที่เลือก',
+        travel_date: document.getElementById('booking-date').value,
+        travelers: Number(document.getElementById('booking-travelers').value),
+        checklist_note: checks.join(', '),
+        status: 'pending'
+      });
+      if (error) return alert('บันทึกไม่สำเร็จ: ' + error.message);
+
+      document.getElementById('success-detail').textContent = `จอง "${dest?.title || ''}" เรียบร้อยแล้ว`;
+      switchView('success');
+      loadAllData();
+    });
+
+    document.getElementById('member-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await sb.from('members').insert({
+        full_name: document.getElementById('member-name').value.trim(),
+        email: document.getElementById('member-email').value.trim(),
+        points: 100,
+        tier: 'Explorer'
+      });
+      if (error) return alert('สมัครไม่สำเร็จ: ' + error.message);
+      e.target.reset();
+      document.getElementById('success-detail').textContent = 'สมัครสมาชิกและรับ 100 แต้มเรียบร้อยแล้ว';
+      switchView('success');
+      loadAllData();
+    });
+
+    document.getElementById('booking-date').valueAsDate = new Date(Date.now() + 86400000 * 7);
+    loadAllData();
+  </script>
+</body>
+</html>
