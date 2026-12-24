@@ -1,7 +1,7 @@
 const { SUPABASE_URL, SUPABASE_ANON_KEY, HERO_PHOTO } = window.APP_CONFIG;
 const hasConfig =
-  !SUPABASE_URL.includes('YOUR_PROJECT_ID') &&
-  !SUPABASE_ANON_KEY.includes('YOUR_ANON_PUBLIC_KEY');
+  !SUPABASE_URL.includes('https://ypurvuwmhvjvbghrqmzw.supabase.co') &&
+  !SUPABASE_ANON_KEY.includes('sb_publishable_t8_KHSz7VNyvquek5sgYFQ_-OYkQZTE');
 const sb = hasConfig ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
 const state = {
@@ -254,6 +254,13 @@ function openModal(type, id = null) {
       <button class="btn-primary" type="submit">บันทึก</button>`;
   }
   document.getElementById('modal').classList.add('open');
+}
+
+function formatThaiRange(startStr, endStr) {
+  const opts = { day: 'numeric', month: 'short', year: 'numeric', calendar: 'buddhist' };
+  const s = new Date(startStr).toLocaleDateString('th-TH', opts);
+  const e = new Date(endStr).toLocaleDateString('th-TH', opts);
+  return `${s} – ${e}`;
 }
 
 function closeModal() {

@@ -19,10 +19,13 @@
           <div class="brand-sub">&amp; CHECKLIST</div>
         </div>
       </div>
-      <button id="top-mode-btn" class="pill-btn" type="button">โหมดทดลอง</button>
+      <div class="row" style="gap:6px;">
+        <button id="top-mode-btn" class="pill-btn" type="button">โหมดทดลอง</button>
+        <button id="logout-btn" class="icon-btn hidden" type="button" title="ออกจากระบบ">⇥</button>
+      </div>
     </header>
 
-    <!-- 0. หน้าเข้าสู่ระบบ -->
+    <!-- 1_2. หน้าเข้าสู่ระบบ -->
     <section id="screen-auth" class="container">
       <div class="hero-img-box">
         <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=75" alt="ดอยอินทนนท์" />
@@ -38,10 +41,17 @@
         <div class="muted" style="margin-bottom:14px;">เข้าสู่ระบบเพื่อวางแผนทริปต่อไปของคุณ</div>
         <form id="auth-form">
           <label>อีเมล
-            <input id="auth-email" type="email" value="test@gmail.com" required />
+            <div class="input-wrap">
+              <span class="input-ico">✉</span>
+              <input id="auth-email" type="email" value="test@gmail.com" required />
+            </div>
           </label>
           <label>รหัสผ่าน
-            <input id="auth-pass" type="password" placeholder="กรอกรหัสผ่าน" required />
+            <div class="input-wrap">
+              <span class="input-ico">🔒</span>
+              <input id="auth-pass" type="password" placeholder="กรอกรหัสผ่าน" required />
+              <button id="toggle-pass-btn" class="eye-btn" type="button" aria-label="แสดงรหัสผ่าน">👁</button>
+            </div>
           </label>
           <button type="submit" class="btn-primary">เข้าสู่ระบบ →</button>
         </form>
@@ -52,7 +62,7 @@
       </div>
 
       <div class="card" style="display:flex; align-items:center; gap:12px;">
-        <div style="font-size:22px;">🛡️</div>
+        <div class="shield-box">🛡</div>
         <div>
           <div style="font-weight:700; font-size:13.5px;">ลองใช้ได้โดยไม่ต้องยืนยันอีเมล</div>
           <div class="muted" style="font-size:12px;">ข้อมูลบันทึกในเบราว์เซอร์นี้เท่านั้น</div>
@@ -60,9 +70,9 @@
       </div>
     </section>
 
-    <!-- แอปหลัก -->
+    <!-- แอปหลัก (2_2 - 6_2) -->
     <div id="screen-app" class="container hidden">
-      <!-- 1. หน้าหลัก -->
+      <!-- 2_2. หน้าหลัก -->
       <section id="tab-home" class="tab-view">
         <div class="card" style="background:var(--blue-soft); border-color:transparent;">
           <div class="blue" style="font-size:13px;">✈ พร้อมออกเดินทาง</div>
@@ -79,13 +89,14 @@
         <div id="home-trips"></div>
       </section>
 
-      <!-- 2. ตารางทริป -->
+      <!-- 3_2. ตารางทริป -->
       <section id="tab-schedule" class="tab-view hidden">
         <button class="back-btn" type="button" data-tab="home">← หน้าหลัก</button>
         <h2>ตารางการเดินทาง</h2>
         <div class="trip-picker">
           <span>📍</span>
           <select class="trip-select"></select>
+          <button class="icon-btn" type="button" data-modal="edit-trip" title="แก้ไขทริป">✎</button>
         </div>
         <div class="row" style="margin-bottom:10px;">
           <div>
@@ -97,13 +108,14 @@
         <div class="card" id="activity-list"></div>
       </section>
 
-      <!-- 3. เช็กลิสต์ -->
+      <!-- 4_2. เช็กลิสต์ -->
       <section id="tab-checklist" class="tab-view hidden">
         <button class="back-btn" type="button" data-tab="home">← หน้าหลัก</button>
         <h2>เช็กลิสต์กระเป๋า</h2>
         <div class="trip-picker">
           <span>📍</span>
           <select class="trip-select"></select>
+          <button class="icon-btn" type="button" data-modal="edit-trip" title="แก้ไขทริป">✎</button>
         </div>
         <div class="card">
           <div class="row">
@@ -122,13 +134,14 @@
         <div id="checklist-groups"></div>
       </section>
 
-      <!-- 4. ค่าใช้จ่าย -->
+      <!-- 5_2. ค่าใช้จ่าย -->
       <section id="tab-budget" class="tab-view hidden">
         <button class="back-btn" type="button" data-tab="home">← หน้าหลัก</button>
         <h2>บันทึกค่าใช้จ่าย</h2>
         <div class="trip-picker">
           <span>📍</span>
           <select class="trip-select"></select>
+          <button class="icon-btn" type="button" data-modal="edit-trip" title="แก้ไขทริป">✎</button>
         </div>
         <div class="budget-card">
           <div style="font-size:13px; opacity:.85;">งบประมาณคงเหลือ</div>
@@ -146,19 +159,19 @@
         <div id="expense-list"></div>
       </section>
 
-      <!-- 5. สรุปทริป -->
+      <!-- 6_2. สรุปทริป -->
       <section id="tab-summary" class="tab-view hidden">
         <button class="back-btn" type="button" data-tab="home">← หน้าหลัก</button>
         <h2>สรุปทริป</h2>
         <div class="trip-picker">
           <span>📍</span>
           <select class="trip-select"></select>
+          <button class="icon-btn" type="button" data-modal="edit-trip" title="แก้ไขทริป">✎</button>
         </div>
         <div id="summary-card"></div>
       </section>
     </div>
 
-    <!-- Bottom Nav -->
     <nav id="bottom-nav" class="bottom-nav hidden">
       <button class="nav-item active" type="button" data-tab="home">🏠<span>หน้าหลัก</span></button>
       <button class="nav-item" type="button" data-tab="schedule">📅<span>ตารางทริป</span></button>
@@ -168,10 +181,12 @@
     </nav>
   </div>
 
-  <!-- Modal -->
   <div id="modal" class="modal-backdrop">
     <div class="modal-box">
-      <h3 id="modal-title">เพิ่มข้อมูล</h3>
+      <div class="row" style="margin-bottom:10px;">
+        <h3 id="modal-title" style="margin:0;">เพิ่มข้อมูล</h3>
+        <button id="modal-close-btn" class="icon-btn" type="button">✕</button>
+      </div>
       <form id="modal-form"></form>
     </div>
   </div>

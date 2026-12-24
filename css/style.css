@@ -302,3 +302,32 @@ input, select {
 }
 .nav-item.active { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
 .hidden { display: none !important; }
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-top: 6px;
+}
+.input-wrap input { margin-top: 0; padding-left: 38px; padding-right: 42px; }
+.input-ico { position: absolute; left: 12px; color: var(--muted); pointer-events: none; }
+.eye-btn {
+  position: absolute;
+  right: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 15px;
+}
+.shield-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.meta-line { font-size: 13px; color: var(--muted); margin-top: 6px; }
